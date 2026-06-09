@@ -1,0 +1,222 @@
+1:
+
+1. Create a user and grant all permissions to the user
+CREATE USER myuser IDENTIFIED BY mypassword; 
+GRANT ALL PRIVILEGES ON Employee TO myuser;
+2. Create the Employee table
+CREATE TABLE Employee ( 
+EMPNO INT,
+ENAME VARCHAR(50), 
+JOB VARCHAR(50), 
+MANAGER_NO INT, 
+SAL DECIMAL(10, 2),
+COMMISSION DECIMAL(10, 2)
+);
+2. Insert three records into the employee table and rollback
+INSERT INTO Employee (EMPNO, ENAME, JOB, MANAGER_NO, SAL, COMMISSION) 
+VALUES
+(1, 'John Doe', 'Manager', NULL, 5000.00, 1000.00),
+(2, 'Jane Smith', 'Developer', 1, 4000.00, 500.00),
+(3, 'Bob Johnson', 'Analyst', 1, 3500.00, NULL); 
+ROLLBACK;
+Check if the records were inserted 
+SELECT * FROM Employee;
+3. Add primary key constraint and not null constraint to the employee table
+ALTER TABLE Employee
+ADD CONSTRAINT PK_Employee PRIMARY KEY (EMPNO);
+ALTER TABLE Employee
+MODIFY (EMPNO INT NOT NULL, 
+ENAME VARCHAR(50) NOT NULL, 
+JOB VARCHAR(50) NOT NULL, 
+SAL DECIMAL(10, 2) NOT NULL);
+4. Insert null values into the employee table and verify the result
+INSERT INTO Employee (EMPNO, ENAME, JOB, MANAGER_NO, SAL, COMMISSION) 
+VALUES (4, NULL, 'Intern', NULL, NULL, NULL);
+SELECT * FROM Employee;
+
+2:
+
+. Create the Employee table with attributes EMPNO, ENAME, JOB, MGR, SAL
+CREATE TABLE Employee ( 
+EMPNO INT,
+ENAME VARCHAR(50), 
+JOB VARCHAR(50), 
+MGR INT,
+SAL DECIMAL(10, 2)
+);
+2. Add a column 'commission' to the Employee table
+ALTER TABLE Employee
+ADD commission DECIMAL (10, 2);
+3. Insert five records into the table
+INSERT INTO Employee (EMPNO, ENAME, JOB, MGR, SAL, commission)
+VALUES
+(101, 'John Doe', 'Manager', NULL, 5000.00, 1000.00),
+(102, 'Jane Smith', 'Developer', 101, 4000.00, 500.00),
+(103, 'Bob Johnson', 'Analyst', 101, 3500.00, NULL),
+(104, 'Alice Jones', 'Designer', 101, 3800.00, 800.00),
+(105, 'Michael Brown', 'Engineer', 101, 4200.00, 700.00);
+4. Update the column details of 'JOB'
+ALTER TABLE Employee
+MODIFY (JOB VARCHAR(50) NOT NULL);
+5. Rename the column 'MGR' to 'MANAGER' in the Employee table
+ALTER TABLE Employee
+RENAME COLUMN MGR TO MANAGER;
+6. Delete the employee whose Empno is 105
+DELETE FROM Employee WHERE EMPNO = 105;
+Select*from Employee;
+
+3:
+
+1. Create the Employee table
+CREATE TABLE Employee (E_id INT,E_name VARCHAR(50),Age INT,Salary DECIMAL(10, 2));
+OUTPUT: Table created
+2. Insert records into the Employee table
+INSERT INTO Employee (E_id, E_name, Age, Salary) VALUES
+(1, 'John Doe', 30, 50000.00), (2, 'Jane Smith', 25, 45000.00), (3, 'Bob Johnson', 35, 60000.00),(4,
+'Alice Jones', 28, 52000.00), (5, 'Michael Brown', 32, 55000.00); 
+Select * from Employee;
+3.Count number of employee names from employee table
+SELECT COUNT(E_name) AS num_employees FROM Employee;
+4. Find the Maximum age from employee table
+SELECT MAX(Age) AS max_age FROM Employee;
+OUTPUT: 35
+5. Find the Minimum age from employee table
+SELECT MIN(Age) AS min_age FROM Employee;
+OUTPUT: 25
+6. Find salaries of employee in Ascending Order
+SELECT E_name, Salary FROM Employee ORDER BY Salary ASC;
+7. Find grouped salaries of employees
+SELECT Salary, COUNT(*) AS num_employees FROM Employee GROUP BY Salary;
+
+4:
+
+Create the customers table 
+CREATE TABLE customers ( 
+ID INT PRIMARY KEY, 
+NAME VARCHAR(50),
+AGE INT,
+ADDRESS VARCHAR(100), 
+SALARY DECIMAL(10, 2)
+);
+-- Create a sequence for trigger 
+CREATE SEQUENCE salary_diff_seq;
+-- Create the trigger
+CREATE OR REPLACE TRIGGER salary_diff_trigger
+FOR EACH ROW 
+DECLARE
+old_salary DECIMAL(10, 2);
+new_salary DECIMAL(10, 2);
+salary_diff DECIMAL(10, 2); 
+BEGIN
+-- Get the old and new salary values
+IF INSERTING OR UPDATING THEN
+old_salary := NVL(:OLD.SALARY, 0); 
+new_salary := NVL(:NEW.SALARY, 0); 
+END IF;
+IF DELETING THEN
+old_salary := NVL(:OLD.SALARY, 0); 
+new_salary := 0;
+END IF;
+-- Calculate the salary difference
+salary_diff := new_salary - old_salary;
+-- Display the salary difference
+DBMS_OUTPUT.PUT_LINE('Salary difference for ID ' || :OLD.ID || ': ' || salary_diff);
+-- Increment sequence
+SELECT salary_diff_seq.NEXTVAL INTO NULL FROM DUAL; 
+END;
+/
+
+5:
+
+DECLARE
+-- Declare variables to hold values from the cursor 
+v_E_id Employee.E_id%TYPE;
+v_E_name Employee.E_name%TYPE; 
+v_Age Employee.Age%TYPE; 
+v_Salary Employee.Salary%TYPE;
+-- Declare cursor for the Employee table 
+CURSOR emp_cursor IS
+SELECT E_id, E_name, Age, Salary 
+FROM Employee;
+BEGIN
+-- Open the cursor 
+OPEN emp_cursor;
+-- Fetch and process each row from the cursor 
+LOOP
+FETCH emp_cursor INTO v_E_id, v_E_name, v_Age, v_Salary; 
+EXIT WHEN emp_cursor%NOTFOUND;
+-- Process the values, for example, you can print them 
+DBMS_OUTPUT.PUT_LINE('Employee ID: ' || v_E_id || ', Name: ' || v_E_name || ', Age: ' || 
+v_Age || ', Salary: ' || v_Salary);
+END LOOP;
+-- Close the cursor 
+CLOSE emp_cursor; 
+END;
+/
+
+6:
+
+create database sql6; 
+use sql6;
+create table o_rollcall(roll_no int,name varchar(20),address varchar(20)); 
+create table n_rollcall(roll_no int,name varchar(20),addressvarchar(20)); 
+insert into o_rollcall values('1','Hitesh','Nandura');
+insert into o_rollcall values('2','Piyush','MP'); 
+insert into o_rollcall values('3','Ashley','Nsk'); 
+insert into o_rollcall values('4','Kalpesh','Dhule'); 
+insert into o_rollcall values('5','Abhi','Satara'); 
+delimiter //
+create procedure p3(in r1 int) 
+begin
+declare r2 int;
+declare exit_loop boolean;
+declare c1 cursor for select roll_no from o_rollcall 
+where roll_no>r1;
+declare continue handler for not found set 
+exit_loop=true;
+open c1; 
+e_loop:loop 
+fetch c1 into r2;
+if not exists(select * from n_rollcall where 
+roll_no=r2)
+then
+insert into n_rollcall select * from o_rollcall where 
+roll_no=r2;
+end if;
+if exit_loop 
+then
+close c1; 
+leave e_loop; 
+end if;
+end loop e_loop; 
+end
+//
+call p3(3);
+select * from n_rollcall; 
+call p3(0);
+select * from n_rollcall;
+insert into o_rollcall values('6','Patil','Kolhapur'); 
+call p3(4);
+select * from n_rollcall;
+
+7:
+
+Now that you’ve installed MongoDB Compass on your local machine, you can connect it to the 
+MongoDB instance running on your remote server.
+Create new database “mflix” 
+Create a collection “movies” 
+Create Operation
+Insert data into the collection.
+Click on “Add Data”. There will be two options:
+1. Import JSON/CSV file
+2. Insert Document
+Click on “Insert Document” and enter the record details:
+Read Operation
+Click on a specific collection to view its contents.
+To filter the contents, enter the query in the filter box.
+Update Operation
+Select the desired collection and click on Update button to modify the values of a record. Set new values 
+for the desired fields.
+Delete Operation
+Click on the Delete button to delete records of a specific collection. 
+To delete a specific record, filter the record and then delete.
